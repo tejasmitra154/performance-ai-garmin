@@ -11,7 +11,7 @@ import 'views/training/training_view.dart';
 import 'views/nutrition/nutrition_view.dart';
 import 'views/coach/coach_view.dart';
 import 'views/profile/profile_view.dart';
-
+import 'viewmodels/training_viewmodel.dart';
 void main() {
   runApp(
     MultiProvider(
@@ -21,6 +21,9 @@ void main() {
         ),
         ChangeNotifierProvider(
           create: (_) => HomeViewModel()..loadFitnessMetrics(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => TrainingViewModel()..loadWorkouts(),
         ),
       ],
       child: const PerformanceAIApp(),
