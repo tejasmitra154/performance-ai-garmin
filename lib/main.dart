@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'theme/app_theme.dart';
 import 'viewmodels/navigation_viewmodel.dart';
+import 'viewmodels/home_viewmodel.dart';
 
 import 'views/home/home_view.dart';
 import 'views/training/training_view.dart';
@@ -13,8 +14,15 @@ import 'views/profile/profile_view.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => NavigationViewModel(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => NavigationViewModel(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => HomeViewModel()..loadFitnessMetrics(),
+        ),
+      ],
       child: const PerformanceAIApp(),
     ),
   );
