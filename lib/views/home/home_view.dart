@@ -11,6 +11,40 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<HomeViewModel>();
+    if (!viewModel.isConnected) {
+  return const Center(
+    child: Padding(
+      padding: EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.watch,
+            size: 64,
+            color: AppColors.primary,
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Connect Garmin',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Connect your Garmin account in Profile '
+            'to view your fitness metrics.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
     if (viewModel.isLoading && viewModel.metrics == null) {
       return const Center(
@@ -19,10 +53,20 @@ class HomeView extends StatelessWidget {
     }
 
     if (viewModel.errorMessage != null) {
-      return Center(
-        child: Text(viewModel.errorMessage!),
-      );
-    }
+  return Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(viewModel.errorMessage!),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: viewModel.loadFitnessMetrics,
+          child: const Text('Retry'),
+        ),
+      ],
+    ),
+  );
+}
 
     final metrics = viewModel.metrics;
 
@@ -62,16 +106,23 @@ class HomeView extends StatelessWidget {
                 ),
               child: Row(
                 children: [
-                  RecoveryRing(
-                    score: metrics.recoveryScore,
-                  ),
+                  if (metrics.bodyBattery != null)
+                    RecoveryRing(score: metrics.bodyBattery!)
+                  else
+                    const SizedBox(
+                      width: 120,
+                      height: 120,
+                      child: Center(
+                        child: Text('N/A'),
+                      ),
+                    ),
                   const SizedBox(width: 20),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Recovery',
+                          'Body Battery',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
@@ -79,7 +130,7 @@ class HomeView extends StatelessWidget {
                           ),
                         SizedBox(height: 8),
                         Text(
-                          'Daily overview',
+                          'Energy Level',
                           style: TextStyle(
                             color: AppColors.primary,
                             fontSize: 16,
@@ -87,7 +138,7 @@ class HomeView extends StatelessWidget {
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Your daily recovery score',
+                            'Your Garmin Body Battery',
                             style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 14,

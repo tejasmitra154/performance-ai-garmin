@@ -7,12 +7,14 @@ import 'viewmodels/navigation_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
 import 'viewmodels/nutrition_viewmodel.dart';
 import 'viewmodels/profile_viewmodel.dart';
+import 'viewmodels/garmin_viewmodel.dart';
 
 import 'views/home/home_view.dart';
 import 'views/training/training_view.dart';
 import 'views/nutrition/nutrition_view.dart';
 import 'views/profile/profile_view.dart';
 import 'viewmodels/training_viewmodel.dart';
+
 void main() {
   runApp(
     MultiProvider(
@@ -21,7 +23,14 @@ void main() {
           create: (_) => NavigationViewModel(),
         ),
         ChangeNotifierProvider(
-          create: (_) => HomeViewModel()..loadFitnessMetrics(),
+          create: (_) => GarminViewModel(),
+        ),
+        ChangeNotifierProxyProvider<GarminViewModel, HomeViewModel>(
+          create: (_) => HomeViewModel(),
+          update: (_, garminViewModel, homeViewModel) {
+            return homeViewModel!
+              ..setRepository(garminViewModel.repository);
+          },
         ),
         ChangeNotifierProvider(
           create: (_) => TrainingViewModel()..loadWorkouts(),

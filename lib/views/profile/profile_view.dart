@@ -5,6 +5,8 @@ import '../../viewmodels/profile_viewmodel.dart';
 import '../../widgets/fitness_goal_card.dart';
 import '../../theme/app_colors.dart';
 import 'profile_form.dart';
+import '../../viewmodels/garmin_viewmodel.dart';
+import 'garmin_connection_form.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
@@ -13,6 +15,7 @@ class ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel = context.watch<ProfileViewModel>();
     final profile = viewModel.profile;
+    final garminViewModel = context.watch<GarminViewModel>();
 
     return SafeArea(
       child: ListView(
@@ -194,6 +197,116 @@ class ProfileView extends StatelessWidget {
               ],
             ),
           ),
+
+          const SizedBox(height: 24),
+
+const Text(
+  'Integrations',
+  style: TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+  ),
+),
+
+const SizedBox(height: 12),
+
+Container(
+  padding: const EdgeInsets.all(16),
+  decoration: BoxDecoration(
+    color: AppColors.surface,
+    borderRadius: BorderRadius.circular(16),
+  ),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          const Icon(
+            Icons.watch,
+            color: AppColors.primary,
+            size: 32,
+          ),
+
+          const SizedBox(width: 16),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Garmin Connect',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  garminViewModel.isConnected
+                      ? 'Connected'
+                      : 'Not connected',
+                  style: TextStyle(
+                    color: garminViewModel.isConnected
+                        ? AppColors.primary
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          if (garminViewModel.isConnecting)
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+              ),
+            )
+          else
+            TextButton(
+              onPressed: () async {
+                if (garminViewModel.isConnected) {
+                  garminViewModel.disconnect();
+                  return;
+                }
+
+                final apiKey =
+                    await showModalBottomSheet<String>(
+                  context: context,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (context) {
+                    return const GarminConnectionForm();
+                  },
+                );
+
+                if (apiKey != null && context.mounted) {
+                  await garminViewModel.connect(apiKey);
+                }
+              },
+              child: Text(
+                garminViewModel.isConnected
+                    ? 'Disconnect'
+                    : 'Connect',
+              ),
+            ),
+        ],
+      ),
+
+      if (garminViewModel.errorMessage != null) ...[
+        const SizedBox(height: 12),
+        Text(
+          garminViewModel.errorMessage!,
+          style: const TextStyle(
+            color: AppColors.error,
+          ),
+        ),
+      ],
+    ],
+  ),
+),
+
+const SizedBox(height: 24),
         ],
       ),
     );

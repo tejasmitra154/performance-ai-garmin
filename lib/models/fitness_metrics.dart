@@ -1,18 +1,17 @@
-
 class FitnessMetrics {
-  final int steps;
-  final int caloriesBurned;
-  final double sleepHours;
-  final int restingHeartRate;
-  final double hrv;
-  final int recoveryScore;
+  final int? steps;
+  final int? caloriesBurned;
+  final double? sleepHours;
+  final int? restingHeartRate;
+  final double? hrv;
+  final int? bodyBattery;
 
   const FitnessMetrics({
-    required this.steps,
-    required this.caloriesBurned,
-    required this.sleepHours,
-    required this.restingHeartRate,
-    required this.hrv,
-    required this.recoveryScore,
+    this.steps,
+    this.caloriesBurned,
+    this.sleepHours,
+    this.restingHeartRate,
+    this.hrv,
+    this.bodyBattery,
   });
 }

@@ -1,40 +1,72 @@
-
 import 'package:flutter/material.dart';
 import '../models/fitness_metrics.dart';
+import '../repositories/garmin_repository.dart';
 
 class HomeViewModel extends ChangeNotifier {
   FitnessMetrics? _metrics;
-
   bool _isLoading = false;
   String? _errorMessage;
+
+  GarminRepository? _repository;
 
   FitnessMetrics? get metrics => _metrics;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  bool get isConnected => _repository != null;
+
+  int _requestId = 0;
+
+  void setRepository(GarminRepository? repository) {
+    if (identical(_repository, repository)) return;
+
+    _repository = repository;
+    _requestId++;
+
+    _metrics = null;
+    _errorMessage = null;
+    _isLoading = false;
+
+    notifyListeners();
+
+    if (repository != null) {
+      loadFitnessMetrics();
+    }
+  }
 
   Future<void> loadFitnessMetrics() async {
+    final repository = _repository;
+
+    if (repository == null || _isLoading) return;
+
+    final requestId = ++_requestId;
+
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      // Temporary sample data.
-      // Later, this will come from the Garmin API.
-      await Future.delayed(const Duration(seconds: 1));
-
-      _metrics = const FitnessMetrics(
-        steps: 12450,
-        caloriesBurned: 1840,
-        sleepHours: 7.7,
-        restingHeartRate: 54,
-        hrv: 68,
-        recoveryScore: 82,
+      final metrics = await repository.getDailyMetrics(
+        DateTime.now(),
       );
+
+      if (requestId == _requestId) {
+        _metrics = metrics;
+      }
     } catch (e) {
-      _errorMessage = 'Unable to load fitness data.';
+      if (requestId == _requestId) {
+        _errorMessage = 'Unable to load Garmin fitness data.';
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (requestId == _requestId) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    _requestId++;
+    super.dispose();
   }
 }
