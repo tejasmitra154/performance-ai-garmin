@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/workout.dart';
 import '../repositories/garmin_repository.dart';
+import '../services/refresh_service.dart';
 
 class TrainingViewModel extends ChangeNotifier {
   // Workout data
@@ -14,7 +16,12 @@ class TrainingViewModel extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
+  // Request tracking
   int _requestId = 0;
+
+  // Automatic refresh
+  final RefreshService _refreshService = RefreshService();
+  StreamSubscription<int>? _refreshSubscription;
 
   // Getters
   bool get isLoading => _isLoading;
@@ -33,11 +40,13 @@ class TrainingViewModel extends ChangeNotifier {
     return List.unmodifiable(combined);
   }
 
-  // Update the repository when Garmin connects or disconnects
+  // Update Garmin repository
   void setRepository(GarminRepository? repository) {
     if (identical(_repository, repository)) {
       return;
     }
+
+    _stopAutoRefresh();
 
     _repository = repository;
     _requestId++;
@@ -46,11 +55,33 @@ class TrainingViewModel extends ChangeNotifier {
     _errorMessage = null;
     _isLoading = false;
 
-    if (_repository != null) {
+    if (repository != null) {
       loadWorkouts();
+      _startAutoRefresh();
     } else {
       notifyListeners();
     }
+  }
+
+  // Start automatic refresh stream
+  void _startAutoRefresh() {
+    _stopAutoRefresh();
+
+    _refreshSubscription = _refreshService
+        .refreshStream()
+        .listen((_) {
+      if (WidgetsBinding.instance.lifecycleState ==
+          AppLifecycleState.resumed) {
+
+        loadWorkouts();
+      }
+    });
+  }
+
+  // Stop automatic refresh stream
+  void _stopAutoRefresh() {
+    _refreshSubscription?.cancel();
+    _refreshSubscription = null;
   }
 
   // Retrieve workouts from Garmin
@@ -156,9 +187,10 @@ class TrainingViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Invalidate pending API requests when disposed
+  // Clean up stream and pending requests
   @override
   void dispose() {
+    _stopAutoRefresh();
     _requestId++;
     super.dispose();
   }
