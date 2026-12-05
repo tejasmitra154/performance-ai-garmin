@@ -1,88 +1,124 @@
 import 'package:flutter/material.dart';
 import '../models/workout.dart';
+import '../repositories/garmin_repository.dart';
 
 class TrainingViewModel extends ChangeNotifier {
-  List<Workout> _workouts = [];
+  // Workout data
+  List<Workout> _garminWorkouts = [];
+  final List<Workout> _manualWorkouts = [];
+
+  // Garmin repository
+  GarminRepository? _repository;
+
+  // UI state
   bool _isLoading = false;
   String? _errorMessage;
 
-  List<Workout> get workouts => List.unmodifiable(_workouts);
+  int _requestId = 0;
+
+  // Getters
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  bool get isConnected => _repository != null;
 
+  // Combine Garmin and manual workouts
+  List<Workout> get workouts {
+    final combined = [
+      ..._garminWorkouts,
+      ..._manualWorkouts,
+    ];
+
+    combined.sort((a, b) => b.date.compareTo(a.date));
+
+    return List.unmodifiable(combined);
+  }
+
+  // Update the repository when Garmin connects or disconnects
+  void setRepository(GarminRepository? repository) {
+    if (identical(_repository, repository)) {
+      return;
+    }
+
+    _repository = repository;
+    _requestId++;
+
+    _garminWorkouts = [];
+    _errorMessage = null;
+    _isLoading = false;
+
+    if (_repository != null) {
+      loadWorkouts();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  // Retrieve workouts from Garmin
   Future<void> loadWorkouts() async {
+    final repository = _repository;
+
+    if (repository == null || _isLoading) {
+      return;
+    }
+
+    final requestId = ++_requestId;
+
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      await Future.delayed(const Duration(seconds: 1));
+      final importedWorkouts = await repository.getWorkouts();
 
-      _workouts = [
-        Workout(
-          id: '1',
-          name: 'Push Day',
-          type: WorkoutType.strength,
-          date: DateTime.now(),
-          durationMinutes: 75,
-        ),
-        Workout(
-          id: '2',
-          name: 'Incline Treadmill',
-          type: WorkoutType.cardio,
-          date: DateTime.now(),
-          durationMinutes: 40,
-          caloriesBurned: 300,
-          isFromGarmin: true,
-        ),
-        Workout(
-          id: '3',
-          name: 'Outdoor Run',
-          type: WorkoutType.running,
-          date: DateTime.now().subtract(
-            const Duration(days: 1),
-          ),
-          durationMinutes: 45,
-          caloriesBurned: 450,
-          isFromGarmin: true,
-        ),
-      ];
+      if (requestId != _requestId) {
+        return;
+      }
+
+      // Remove duplicate Garmin workouts
+      final uniqueWorkouts = <String, Workout>{
+        for (final workout in importedWorkouts)
+          workout.id: workout,
+      };
+
+      _garminWorkouts = uniqueWorkouts.values.toList();
     } catch (e) {
-      _errorMessage = 'Unable to load workouts.';
+      if (requestId == _requestId) {
+        _errorMessage = 'Unable to load Garmin workouts.';
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (requestId == _requestId) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
+  // Get workouts from the current calendar week
   List<Workout> get weeklyWorkouts {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final startOfWeek = today.subtract(
-      Duration(days: now.weekday - 1),
+
+    final startOfWeek = DateTime(
+      now.year,
+      now.month,
+      now.day - (now.weekday - 1),
     );
-    
+
     final endOfWeek = DateTime(
       startOfWeek.year,
       startOfWeek.month,
       startOfWeek.day + 7,
     );
-    return _workouts.where((workout) {
+
+    return workouts.where((workout) {
       return !workout.date.isBefore(startOfWeek) &&
-        workout.date.isBefore(endOfWeek);
+          workout.date.isBefore(endOfWeek);
     }).toList();
   }
 
-  List<int> get dailyTrainingMinutes {
-    final minutes = List<int>.filled(7, 0);
-    for (final workout in weeklyWorkouts) {
-      final dayIndex = workout.date.weekday - 1;
-      minutes[dayIndex] += workout.durationMinutes;
-    }
-    return minutes;
-  }
-
+  // Total number of workouts this week
   int get weeklyWorkoutCount => weeklyWorkouts.length;
+
+  // Total training minutes this week
   int get weeklyTrainingMinutes {
     return weeklyWorkouts.fold(
       0,
@@ -90,15 +126,40 @@ class TrainingViewModel extends ChangeNotifier {
     );
   }
 
-  void addWorkout(Workout workout) {
-     _workouts.insert(0, workout);
-     notifyListeners();
+  // Training minutes for each day of the week
+  List<int> get dailyTrainingMinutes {
+    final minutes = List<int>.filled(7, 0);
+
+    for (final workout in weeklyWorkouts) {
+      final dayIndex = workout.date.weekday - 1;
+
+      minutes[dayIndex] += workout.durationMinutes;
+    }
+
+    return minutes;
   }
 
+  // Add a manually logged workout
+  void addWorkout(Workout workout) {
+    if (workout.isFromGarmin) return;
+
+    _manualWorkouts.insert(0, workout);
+    notifyListeners();
+  }
+
+  // Delete a manually logged workout
   void deleteWorkout(String id) {
-    _workouts.removeWhere(
-      (workout) => workout.id == id && !workout.isFromGarmin,
-      );
-      notifyListeners();
+    _manualWorkouts.removeWhere(
+      (workout) => workout.id == id,
+    );
+
+    notifyListeners();
+  }
+
+  // Invalidate pending API requests when disposed
+  @override
+  void dispose() {
+    _requestId++;
+    super.dispose();
   }
 }

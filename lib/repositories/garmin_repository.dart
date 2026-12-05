@@ -1,5 +1,6 @@
 import '../models/fitness_metrics.dart';
 import '../services/garmin_service.dart';
+import '../models/workout.dart';
 
 class GarminRepository {
   final GarminService _service;
@@ -125,5 +126,112 @@ class GarminRepository {
       } catch (_) {
         return null;
       }  
+    }
+
+    WorkoutType _parseWorkoutType(String? typeKey) {
+      final type = typeKey?.toLowerCase() ?? '';
+       if (type.contains('strength') ||
+        type.contains('weight_training')) {
+          return WorkoutType.strength;
+        }
+        
+        if (type.contains('running')) {
+          return WorkoutType.running;
+        }
+        
+        if (type.contains('walking') ||
+        type.contains('cycling') ||
+        type.contains('cardio') ||
+        type.contains('elliptical') ||
+        type.contains('swimming') ||
+        type.contains('rowing') ||
+        type.contains('stair') ||
+        type.contains('treadmill') ||
+        type.contains('fitness_equipment')) {
+          return WorkoutType.cardio;
+        }
+        return WorkoutType.other;
+      }
+
+
+
+      Workout? _parseWorkout(Map<String, dynamic> json) {
+        final id = json['activityId'];
+        final startTime = json['startTimeLocal'];
+        final duration = json['duration'];
+        
+        if (id == null ||
+        startTime is! String ||
+        duration is! num ||
+        !duration.isFinite ||
+        duration < 0) {
+          return null;
+        }
+        
+        final date = DateTime.tryParse(startTime);
+        
+        if (date == null) {
+          return null;
+        }
+        
+        final activityType = json['activityType'];
+        
+        final typeKey = activityType is Map
+        ? activityType['typeKey']?.toString()
+        : null;
+        
+        return Workout(
+          id: 'garmin_$id',
+          name: json['activityName']?.toString() ?? 'Garmin Activity',
+          type: _parseWorkoutType(typeKey),
+          date: date,
+          durationMinutes: (duration / 60).round(),
+          caloriesBurned: _toInt(json['calories']),
+          notes: json['description']?.toString(),
+          isFromGarmin: true,
+        );
+      }
+
+
+
+      Future<List<Workout>> getWorkouts() async {
+        final now = DateTime.now();
+        
+        final startDate = DateTime(
+          now.year,
+          now.month,
+          now.day - 29,
+        );
+        
+        final response = await _service.get(
+          '/activitylist-service/activities/search/activities',
+          queryParameters: {
+            'limit': '99',
+            'sortOrder': 'desc',
+            'excludeChildren': 'true',
+            'startDate': _formatDate(startDate),
+            'endDate': _formatDate(now),
+          },
+        );
+        
+        if (response is! List) {
+          throw const FormatException(
+            'Invalid Garmin activities response',
+          );
+        }
+        
+        final workouts = <Workout>[];
+        
+        for (final activity in response) {
+          if (activity is Map<String, dynamic>) {
+            final workout = _parseWorkout(activity);
+            
+            if (workout != null) {
+              workouts.add(workout);
+            }
+          }
+        }
+      workouts.sort((a, b) => b.date.compareTo(a.date));
+      return workouts;
     }
 }

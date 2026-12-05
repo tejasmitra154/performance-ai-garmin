@@ -32,8 +32,12 @@ void main() {
               ..setRepository(garminViewModel.repository);
           },
         ),
-        ChangeNotifierProvider(
-          create: (_) => TrainingViewModel()..loadWorkouts(),
+        ChangeNotifierProxyProvider<GarminViewModel, TrainingViewModel>(
+          create: (_) => TrainingViewModel(),
+          update: (_, garminViewModel, trainingViewModel) {
+            return trainingViewModel!
+            ..setRepository(garminViewModel.repository);
+          },
         ),
         ChangeNotifierProvider(
           create: (_) => NutritionViewModel()..loadMeals(),
