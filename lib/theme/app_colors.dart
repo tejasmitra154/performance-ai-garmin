@@ -9,4 +9,7 @@ class AppColors {
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFFA0AAA2);
   static const Color error = Color(0xFFEF5350);
+  static const Color protein = primary;
+  static const Color carbs = Color(0xFF76B7FA);
+  static const Color fat = Color(0xFFE6B66C);
 }

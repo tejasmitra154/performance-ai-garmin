@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'theme/app_theme.dart';
 import 'viewmodels/navigation_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
+import 'viewmodels/nutrition_viewmodel.dart';
 
 import 'views/home/home_view.dart';
 import 'views/training/training_view.dart';
@@ -24,6 +25,9 @@ void main() {
         ),
         ChangeNotifierProvider(
           create: (_) => TrainingViewModel()..loadWorkouts(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => NutritionViewModel()..loadMeals(),
         ),
       ],
       child: const PerformanceAIApp(),
