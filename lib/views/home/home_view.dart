@@ -165,33 +165,33 @@ class HomeView extends StatelessWidget {
                   children: [
                     MetricCard(
                       title: 'Steps',
-                      value: metrics.steps.toString(),
+                      value: metrics.steps?.toString() ?? 'N/A',
                       unit: 'steps',
                       icon: Icons.directions_walk,
                     ),
                     MetricCard(
                       title: 'Calories Burned',
-                      value: metrics.caloriesBurned.toString(),
+                      value: metrics.caloriesBurned?.toString() ?? 'N/A',
                       unit: 'kcal',
                       icon: Icons.local_fire_department,
                     ),
                     MetricCard(
                       title: 'Sleep',
-                      value: metrics.sleepHours.toString(),
+                      value: metrics.sleepHours?.toStringAsFixed(1) ?? 'N/A',
                       unit: 'hours',
                       icon: Icons.bedtime,
                     ),
-                    MetricCard(
-                      title: 'Resting Heart Rate',
-                      value: metrics.restingHeartRate.toString(),
-                      unit: 'bpm',
-                      icon: Icons.favorite,
-                    ),
-                    MetricCard(
-                      title: 'HRV',
-                      value: metrics.hrv.toString(),
-                      unit: 'ms',
-                      icon: Icons.monitor_heart,
+                  MetricCard(
+                    title: 'Resting Heart Rate',
+                    value: metrics.restingHeartRate?.toString() ?? 'N/A',
+                    unit: 'bpm',
+                    icon: Icons.favorite,
+                  ),
+                  MetricCard(
+                    title: 'HRV',
+                    value: metrics.hrv?.toStringAsFixed(0) ?? 'N/A',
+                    unit: 'ms',
+                    icon: Icons.monitor_heart,
                     ),
                   ],
                 ),
