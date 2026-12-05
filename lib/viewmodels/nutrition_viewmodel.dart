@@ -10,10 +10,7 @@ class NutritionViewModel extends ChangeNotifier {
 
   DateTime get selectedDate => _selectedDate;
 
-  int _calorieTarget = 1700;
-  double _proteinTarget = 130;
-  double _carbTarget = 190;
-  double _fatTarget = 46;
+
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -21,10 +18,7 @@ class NutritionViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  int get calorieTarget => _calorieTarget;
-  double get proteinTarget => _proteinTarget;
-  double get carbTarget => _carbTarget;
-  double get fatTarget => _fatTarget;
+
 
   List<Meal> get dailyMeals {
     return _meals.where((meal) {
@@ -55,7 +49,7 @@ class NutritionViewModel extends ChangeNotifier {
     (total, meal) => total + meal.fat,
   );
 
-  int get remainingCalories => calorieTarget - dailyCalories;
+
 
   Future<void> loadMeals() async {
     _isLoading = true;

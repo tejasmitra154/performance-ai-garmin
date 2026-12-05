@@ -6,6 +6,7 @@ import '../../widgets/macro_progress_bar.dart';
 import '../../widgets/meal_card.dart';
 import '../../theme/app_colors.dart';
 import '../../models/meal.dart';
+import '../../viewmodels/profile_viewmodel.dart';
 import 'meal_form.dart';
 
 class NutritionView extends StatelessWidget {
@@ -14,6 +15,7 @@ class NutritionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<NutritionViewModel>();
+    final profile = context.watch<ProfileViewModel>().profile;
 
     if (viewModel.isLoading) {
       return const Center(
@@ -103,7 +105,7 @@ class NutritionView extends StatelessWidget {
                 Center(
                   child: CalorieRing(
                     calories: viewModel.dailyCalories,
-                    target: viewModel.calorieTarget,
+                    target: profile.calorieTarget,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -111,7 +113,7 @@ class NutritionView extends StatelessWidget {
                 MacroProgressBar(
                   title: 'Protein',
                   current: viewModel.dailyProtein,
-                  target: viewModel.proteinTarget,
+                  target: profile.proteinTarget,
                   color: AppColors.protein,
                 ),
                 const SizedBox(height: 16),
@@ -119,7 +121,7 @@ class NutritionView extends StatelessWidget {
                 MacroProgressBar(
                   title: 'Carbohydrates',
                   current: viewModel.dailyCarbs,
-                  target: viewModel.carbTarget,
+                  target: profile.carbTarget,
                   color: AppColors.carbs,
                 ),
                 const SizedBox(height: 16),
@@ -127,7 +129,7 @@ class NutritionView extends StatelessWidget {
                 MacroProgressBar(
                   title: 'Fat',
                   current: viewModel.dailyFat,
-                  target: viewModel.fatTarget,
+                  target: profile.fatTarget,
                   color: AppColors.fat,
                 ),
               ],

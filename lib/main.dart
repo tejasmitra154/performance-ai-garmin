@@ -6,11 +6,11 @@ import 'theme/app_theme.dart';
 import 'viewmodels/navigation_viewmodel.dart';
 import 'viewmodels/home_viewmodel.dart';
 import 'viewmodels/nutrition_viewmodel.dart';
+import 'viewmodels/profile_viewmodel.dart';
 
 import 'views/home/home_view.dart';
 import 'views/training/training_view.dart';
 import 'views/nutrition/nutrition_view.dart';
-import 'views/coach/coach_view.dart';
 import 'views/profile/profile_view.dart';
 import 'viewmodels/training_viewmodel.dart';
 void main() {
@@ -28,6 +28,9 @@ void main() {
         ),
         ChangeNotifierProvider(
           create: (_) => NutritionViewModel()..loadMeals(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ProfileViewModel(),
         ),
       ],
       child: const PerformanceAIApp(),
@@ -56,7 +59,6 @@ class MainNavigation extends StatelessWidget {
     HomeView(),
     TrainingView(),
     NutritionView(),
-    CoachView(),
     ProfileView(),
   ];
 
@@ -85,10 +87,6 @@ class MainNavigation extends StatelessWidget {
               BottomNavigationBarItem(
                 icon: Icon(Icons.restaurant_outlined),
                 label: 'Nutrition',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.smart_toy_outlined),
-                label: 'AI Coach',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline),
