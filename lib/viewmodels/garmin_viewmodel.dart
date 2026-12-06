@@ -25,7 +25,7 @@ class GarminViewModel extends ChangeNotifier {
 
       await service.authenticate();
 
-      _repository = GarminRepository(service: service);
+      _repository = GarminRepository(service);
 
       return true;
     } catch (e) {

@@ -5,10 +5,8 @@ import '../models/workout.dart';
 class GarminRepository {
   final GarminService _service;
 
-  GarminRepository({
-    required GarminService service,
-  }) : _service = service;
-
+  GarminRepository(this._service);
+  
   Future<FitnessMetrics> getDailyMetrics(DateTime date) async {
     final formattedDate = _formatDate(date);
     
