@@ -1,3 +1,9 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'services/storage_service.dart';
+import 'viewmodels/coach_viewmodel.dart';
+import 'views/coach/coach_view.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,35 +21,38 @@ import 'views/nutrition/nutrition_view.dart';
 import 'views/profile/profile_view.dart';
 import 'viewmodels/training_viewmodel.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final storage = StorageService(await SharedPreferences.getInstance());
+  const secure = FlutterSecureStorage();
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => NavigationViewModel()),
         ChangeNotifierProvider(
-          create: (_) => NavigationViewModel(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => GarminViewModel(),
+          create: (_) => GarminViewModel(secure: secure)..restore(),
         ),
         ChangeNotifierProxyProvider<GarminViewModel, HomeViewModel>(
           create: (_) => HomeViewModel(),
           update: (_, garminViewModel, homeViewModel) {
-            return homeViewModel!
-              ..setRepository(garminViewModel.repository);
+            return homeViewModel!..setRepository(garminViewModel.repository);
           },
         ),
         ChangeNotifierProxyProvider<GarminViewModel, TrainingViewModel>(
-          create: (_) => TrainingViewModel(),
+          create: (_) => TrainingViewModel(storage: storage),
           update: (_, garminViewModel, trainingViewModel) {
             return trainingViewModel!
-            ..setRepository(garminViewModel.repository);
+              ..setRepository(garminViewModel.repository);
           },
         ),
         ChangeNotifierProvider(
-          create: (_) => NutritionViewModel()..loadMeals(),
+          create: (_) => NutritionViewModel(storage: storage),
         ),
         ChangeNotifierProvider(
-          create: (_) => ProfileViewModel(),
+          create: (_) => ProfileViewModel(storage: storage),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CoachViewModel(storage, secure)..restore(),
         ),
       ],
       child: const PerformanceAIApp(),
@@ -72,6 +81,7 @@ class MainNavigation extends StatelessWidget {
     HomeView(),
     TrainingView(),
     NutritionView(),
+    CoachView(),
     ProfileView(),
   ];
 
@@ -85,6 +95,7 @@ class MainNavigation extends StatelessWidget {
             children: _screens,
           ),
           bottomNavigationBar: BottomNavigationBar(
+            type: BottomNavigationBarType.fixed,
             currentIndex: navigation.selectedIndex,
             onTap: navigation.changeTab,
             items: const [
@@ -100,6 +111,10 @@ class MainNavigation extends StatelessWidget {
               BottomNavigationBarItem(
                 icon: Icon(Icons.restaurant_outlined),
                 label: 'Nutrition',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.auto_awesome),
+                label: 'Coach',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../viewmodels/nutrition_viewmodel.dart';
 import '../../widgets/calorie_ring.dart';
 import '../../widgets/macro_progress_bar.dart';
@@ -18,15 +19,11 @@ class NutritionView extends StatelessWidget {
     final profile = context.watch<ProfileViewModel>().profile;
 
     if (viewModel.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (viewModel.errorMessage != null) {
-      return Center(
-        child: Text(viewModel.errorMessage!),
-      );
+      return Center(child: Text(viewModel.errorMessage!));
     }
 
     return SafeArea(
@@ -36,17 +33,11 @@ class NutritionView extends StatelessWidget {
           // Header
           const Text(
             'Nutrition',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
           ),
           const Text(
             'Your daily nutrition overview',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 16,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
           ),
           const SizedBox(height: 24),
 
@@ -64,7 +55,7 @@ class NutritionView extends StatelessWidget {
                   viewModel.isToday
                       ? 'Today'
                       : MaterialLocalizations.of(context)
-                          .formatMediumDate(viewModel.selectedDate),
+                            .formatMediumDate(viewModel.selectedDate),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 18,
@@ -73,9 +64,7 @@ class NutritionView extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: viewModel.isToday
-                    ? null
-                    : viewModel.nextDay,
+                onPressed: viewModel.isToday ? null : viewModel.nextDay,
                 icon: const Icon(Icons.chevron_right),
                 tooltip: 'Next day',
               ),
@@ -95,10 +84,7 @@ class NutritionView extends StatelessWidget {
               children: [
                 const Text(
                   'Daily Calories',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 24),
 
@@ -143,10 +129,7 @@ class NutritionView extends StatelessWidget {
             children: [
               const Text(
                 'Meals',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
               IconButton(
                 onPressed: () async {
@@ -155,9 +138,7 @@ class NutritionView extends StatelessWidget {
                     isScrollControlled: true,
                     showDragHandle: true,
                     builder: (context) {
-                      return MealForm(
-                        selectedDate: viewModel.selectedDate,
-                      );
+                      return MealForm(selectedDate: viewModel.selectedDate);
                     },
                   );
 
@@ -183,9 +164,7 @@ class NutritionView extends StatelessWidget {
               child: Center(
                 child: Text(
                   'No meals logged for this day.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                  ),
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
             )
@@ -202,35 +181,32 @@ class NutritionView extends StatelessWidget {
                     color: AppColors.error,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Icon(
-                    Icons.delete_outline,
-                    color: Colors.white,
-                  ),
+                  child: const Icon(Icons.delete_outline, color: Colors.white),
                 ),
-              onDismissed: (_) {
-                viewModel.deleteMeal(meal.id);
-              },
-              child: GestureDetector(
-                onTap: () async {
-                  final updatedMeal = await showModalBottomSheet<Meal>(
-                    context: context,
-                    isScrollControlled: true,
-                    showDragHandle: true,
-                    builder: (context) {
-                      return MealForm(
-                        selectedDate: meal.date,
-                        existingMeal: meal,
-                      );
-                    },
-                  );
-                if (updatedMeal != null) {
-                  viewModel.updateMeal(updatedMeal);
-                }
-              },
-              child: MealCard(meal: meal),
-            ),
-            );
-          }),
+                onDismissed: (_) {
+                  viewModel.deleteMeal(meal.id);
+                },
+                child: GestureDetector(
+                  onTap: () async {
+                    final updatedMeal = await showModalBottomSheet<Meal>(
+                      context: context,
+                      isScrollControlled: true,
+                      showDragHandle: true,
+                      builder: (context) {
+                        return MealForm(
+                          selectedDate: meal.date,
+                          existingMeal: meal,
+                        );
+                      },
+                    );
+                    if (updatedMeal != null) {
+                      viewModel.updateMeal(updatedMeal);
+                    }
+                  },
+                  child: MealCard(meal: meal),
+                ),
+              );
+            }),
         ],
       ),
     );

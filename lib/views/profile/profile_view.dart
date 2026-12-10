@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../models/user_profile.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../widgets/fitness_goal_card.dart';
@@ -23,17 +24,11 @@ class ProfileView extends StatelessWidget {
         children: [
           const Text(
             'Profile',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
           ),
           const Text(
             'Personalize your performance',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 16,
-            ),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
           ),
 
           const SizedBox(height: 24),
@@ -49,8 +44,7 @@ class ProfileView extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor:
-                      AppColors.primary.withValues(alpha: 0.1),
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                   child: const Icon(
                     Icons.person_outline,
                     color: AppColors.primary,
@@ -71,9 +65,7 @@ class ProfileView extends StatelessWidget {
                       ),
                       const Text(
                         'Performance AI',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -91,14 +83,12 @@ class ProfileView extends StatelessWidget {
                           isScrollControlled: true,
                           showDragHandle: true,
                           builder: (context) {
-                            return ProfileForm(
-                              profile: viewModel.profile,
-                            );
+                            return ProfileForm(profile: viewModel.profile);
                           },
                         );
-                      if (updatedProfile != null) {
-                        viewModel.updateProfile(updatedProfile);
-                      }
+                    if (updatedProfile != null) {
+                      viewModel.updateProfile(updatedProfile);
+                    }
                   },
                 ),
               ],
@@ -109,10 +99,7 @@ class ProfileView extends StatelessWidget {
 
           const Text(
             'Fitness Goal',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 12),
@@ -151,10 +138,7 @@ class ProfileView extends StatelessWidget {
 
           const Text(
             'Nutrition Targets',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 12),
@@ -200,140 +184,118 @@ class ProfileView extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-const Text(
-  'Integrations',
-  style: TextStyle(
-    fontSize: 22,
-    fontWeight: FontWeight.bold,
-  ),
-),
-
-const SizedBox(height: 12),
-
-Container(
-  padding: const EdgeInsets.all(16),
-  decoration: BoxDecoration(
-    color: AppColors.surface,
-    borderRadius: BorderRadius.circular(16),
-  ),
-  child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          const Icon(
-            Icons.watch,
-            color: AppColors.primary,
-            size: 32,
+          const Text(
+            'Integrations',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
-          const SizedBox(width: 16),
+          const SizedBox(height: 12),
 
-          Expanded(
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Garmin Connect',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    const Icon(Icons.watch, color: AppColors.primary, size: 32),
+
+                    const SizedBox(width: 16),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Garmin Connect',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            garminViewModel.isConnected
+                                ? 'Connected'
+                                : 'Not connected',
+                            style: TextStyle(
+                              color: garminViewModel.isConnected
+                                  ? AppColors.primary
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    if (garminViewModel.isConnecting)
+                      const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else
+                      TextButton(
+                        onPressed: () async {
+                          if (garminViewModel.isConnected) {
+                            garminViewModel.disconnect();
+                            return;
+                          }
+
+                          final apiKey = await showModalBottomSheet<String>(
+                            context: context,
+                            isScrollControlled: true,
+                            showDragHandle: true,
+                            builder: (context) {
+                              return const GarminConnectionForm();
+                            },
+                          );
+
+                          if (apiKey != null && context.mounted) {
+                            await garminViewModel.connect(apiKey);
+                          }
+                        },
+                        child: Text(
+                          garminViewModel.isConnected
+                              ? 'Disconnect'
+                              : 'Connect',
+                        ),
+                      ),
+                  ],
                 ),
-                Text(
-                  garminViewModel.isConnected
-                      ? 'Connected'
-                      : 'Not connected',
-                  style: TextStyle(
-                    color: garminViewModel.isConnected
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+
+                if (garminViewModel.errorMessage != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    garminViewModel.errorMessage!,
+                    style: const TextStyle(color: AppColors.error),
                   ),
-                ),
+                ],
               ],
             ),
           ),
 
-          if (garminViewModel.isConnecting)
-            const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-              ),
-            )
-          else
-            TextButton(
-              onPressed: () async {
-                if (garminViewModel.isConnected) {
-                  garminViewModel.disconnect();
-                  return;
-                }
-
-                final apiKey =
-                    await showModalBottomSheet<String>(
-                  context: context,
-                  isScrollControlled: true,
-                  showDragHandle: true,
-                  builder: (context) {
-                    return const GarminConnectionForm();
-                  },
-                );
-
-                if (apiKey != null && context.mounted) {
-                  await garminViewModel.connect(apiKey);
-                }
-              },
-              child: Text(
-                garminViewModel.isConnected
-                    ? 'Disconnect'
-                    : 'Connect',
-              ),
-            ),
-        ],
-      ),
-
-      if (garminViewModel.errorMessage != null) ...[
-        const SizedBox(height: 12),
-        Text(
-          garminViewModel.errorMessage!,
-          style: const TextStyle(
-            color: AppColors.error,
-          ),
-        ),
-      ],
-    ],
-  ),
-),
-
-const SizedBox(height: 24),
+          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  Widget _targetRow(
-    String title,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
+  Widget _targetRow(String title, String value, IconData icon, Color color) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Icon(icon, color: color),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(title),
-          ),
+          Expanded(child: Text(title)),
           const SizedBox(width: 8),
           Text(
             value,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
           ),
         ],
       ),

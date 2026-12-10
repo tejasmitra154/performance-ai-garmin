@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/meal.dart';
 import '../../theme/app_colors.dart';
 
@@ -6,11 +7,7 @@ class MealForm extends StatefulWidget {
   final DateTime selectedDate;
   final Meal? existingMeal;
 
-  const MealForm({
-    super.key,
-    required this.selectedDate,
-    this.existingMeal,
-  });
+  const MealForm({super.key, required this.selectedDate, this.existingMeal});
 
   @override
   State<MealForm> createState() => _MealFormState();
@@ -28,21 +25,21 @@ class _MealFormState extends State<MealForm> {
 
   bool get isEditing => widget.existingMeal != null;
 
-@override
-void initState() {
-  super.initState();
+  @override
+  void initState() {
+    super.initState();
 
-  final meal = widget.existingMeal;
+    final meal = widget.existingMeal;
 
-  if (meal != null) {
-    _nameController.text = meal.name;
-    _caloriesController.text = meal.calories.toString();
-    _proteinController.text = meal.protein.toString();
-    _carbsController.text = meal.carbs.toString();
-    _fatController.text = meal.fat.toString();
-    _notesController.text = meal.notes ?? '';
+    if (meal != null) {
+      _nameController.text = meal.name;
+      _caloriesController.text = meal.calories.toString();
+      _proteinController.text = meal.protein.toString();
+      _carbsController.text = meal.carbs.toString();
+      _fatController.text = meal.fat.toString();
+      _notesController.text = meal.notes ?? '';
+    }
   }
-}
 
   @override
   void dispose() {
@@ -61,7 +58,8 @@ void initState() {
     }
 
     final meal = Meal(
-      id: widget.existingMeal?.id ??
+      id:
+          widget.existingMeal?.id ??
           DateTime.now().microsecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       date: widget.existingMeal?.date ?? widget.selectedDate,
@@ -94,17 +92,12 @@ void initState() {
           children: [
             Text(
               isEditing ? 'Edit Meal' : 'Log Meal',
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             Text(
               MaterialLocalizations.of(context)
                   .formatFullDate(widget.selectedDate),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-              ),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 24),
 
@@ -153,10 +146,7 @@ void initState() {
 
             const SizedBox(height: 16),
 
-            _numberField(
-              controller: _fatController,
-              label: 'Fat (g)',
-            ),
+            _numberField(controller: _fatController, label: 'Fat (g)'),
 
             const SizedBox(height: 16),
 
@@ -175,9 +165,7 @@ void initState() {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _saveMeal,
-                child: Text(
-                  isEditing ? 'Save Changes' : 'Save Meal',
-                ),
+                child: Text(isEditing ? 'Save Changes' : 'Save Meal'),
               ),
             ),
           ],
@@ -193,9 +181,7 @@ void initState() {
   }) {
     return TextFormField(
       controller: controller,
-      keyboardType: TextInputType.numberWithOptions(
-        decimal: !wholeNumber,
-      ),
+      keyboardType: TextInputType.numberWithOptions(decimal: !wholeNumber),
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),

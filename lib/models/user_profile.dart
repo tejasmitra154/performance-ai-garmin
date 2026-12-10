@@ -1,8 +1,4 @@
-enum FitnessGoal {
-  cutting,
-  maintenance,
-  gaining,
-}
+enum FitnessGoal { cutting, maintenance, gaining }
 
 class UserProfile {
   final String name;
@@ -28,14 +24,31 @@ class UserProfile {
     double? proteinTarget,
     double? carbTarget,
     double? fatTarget,
-}) {
-  return UserProfile(
-    name: name ?? this.name,
-    goal: goal ?? this.goal,
-    calorieTarget: calorieTarget ?? this.calorieTarget,
-    proteinTarget: proteinTarget ?? this.proteinTarget,
-    carbTarget: carbTarget ?? this.carbTarget,
-    fatTarget: fatTarget ?? this.fatTarget,
+  }) {
+    return UserProfile(
+      name: name ?? this.name,
+      goal: goal ?? this.goal,
+      calorieTarget: calorieTarget ?? this.calorieTarget,
+      proteinTarget: proteinTarget ?? this.proteinTarget,
+      carbTarget: carbTarget ?? this.carbTarget,
+      fatTarget: fatTarget ?? this.fatTarget,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'goal': goal.name,
+    'calorieTarget': calorieTarget,
+    'proteinTarget': proteinTarget,
+    'carbTarget': carbTarget,
+    'fatTarget': fatTarget,
+  };
+  factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
+    name: j['name'] as String,
+    goal: FitnessGoal.values.byName(j['goal'] as String),
+    calorieTarget: j['calorieTarget'] as int,
+    proteinTarget: (j['proteinTarget'] as num).toDouble(),
+    carbTarget: (j['carbTarget'] as num).toDouble(),
+    fatTarget: (j['fatTarget'] as num).toDouble(),
   );
-}
 }

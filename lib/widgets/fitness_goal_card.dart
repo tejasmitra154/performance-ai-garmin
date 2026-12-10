@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class FitnessGoalCard extends StatelessWidget {
@@ -35,9 +36,7 @@ class FitnessGoalCard extends StatelessWidget {
                 : AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isSelected
-                  ? AppColors.primary
-                  : Colors.transparent,
+              color: isSelected ? AppColors.primary : Colors.transparent,
             ),
           ),
           child: Row(
@@ -45,9 +44,7 @@ class FitnessGoalCard extends StatelessWidget {
               Icon(
                 icon,
                 size: 28,
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.textSecondary,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -64,20 +61,14 @@ class FitnessGoalCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                      ),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
               ),
               Icon(
-                isSelected
-                    ? Icons.check_circle
-                    : Icons.radio_button_unchecked,
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.textSecondary,
+                isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
             ],
           ),

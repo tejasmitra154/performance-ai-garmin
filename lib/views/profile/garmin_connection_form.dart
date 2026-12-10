@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../../theme/app_colors.dart';
 
 class GarminConnectionForm extends StatefulWidget {
   const GarminConnectionForm({super.key});
 
   @override
-  State<GarminConnectionForm> createState() =>
-      _GarminConnectionFormState();
+  State<GarminConnectionForm> createState() => _GarminConnectionFormState();
 }
 
-class _GarminConnectionFormState
-    extends State<GarminConnectionForm> {
+class _GarminConnectionFormState extends State<GarminConnectionForm> {
   final _apiKeyController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
@@ -27,10 +26,7 @@ class _GarminConnectionFormState
       return;
     }
 
-    Navigator.pop(
-      context,
-      _apiKeyController.text.trim(),
-    );
+    Navigator.pop(context, _apiKeyController.text.trim());
   }
 
   @override
@@ -47,19 +43,12 @@ class _GarminConnectionFormState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.watch,
-              size: 48,
-              color: AppColors.primary,
-            ),
+            const Icon(Icons.watch, size: 48, color: AppColors.primary),
             const SizedBox(height: 16),
 
             const Text(
               'Connect Garmin',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 8),
@@ -68,9 +57,7 @@ class _GarminConnectionFormState
               'Connect your Garmin account to access '
               'your personal fitness data.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-              ),
+              style: TextStyle(color: AppColors.textSecondary),
             ),
 
             const SizedBox(height: 24),
@@ -84,13 +71,9 @@ class _GarminConnectionFormState
                 labelText: 'Personal API Key',
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  tooltip: _obscureKey
-                      ? 'Show API key'
-                      : 'Hide API key',
+                  tooltip: _obscureKey ? 'Show API key' : 'Hide API key',
                   icon: Icon(
-                    _obscureKey
-                        ? Icons.visibility_off
-                        : Icons.visibility,
+                    _obscureKey ? Icons.visibility_off : Icons.visibility,
                   ),
                   onPressed: () {
                     setState(() {
@@ -113,10 +96,7 @@ class _GarminConnectionFormState
             const Text(
               'Your API key is only retained during '
               'the current app session.',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
 
             const SizedBox(height: 24),

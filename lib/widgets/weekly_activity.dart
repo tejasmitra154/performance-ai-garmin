@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class WeeklyActivityChart extends StatelessWidget {
   final List<int> dailyMinutes;
 
-  const WeeklyActivityChart({
-    super.key,
-    required this.dailyMinutes,
-  });
+  const WeeklyActivityChart({super.key, required this.dailyMinutes});
 
   @override
   Widget build(BuildContext context) {
@@ -29,16 +27,11 @@ class WeeklyActivityChart extends StatelessWidget {
         children: [
           const Text(
             'Weekly Activity',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const Text(
             'Training minutes per day',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 20),
           Row(
@@ -56,13 +49,8 @@ class WeeklyActivityChart extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     TweenAnimationBuilder<double>(
-                      tween: Tween<double>(
-                        begin: 0,
-                        end: barHeight,
-                      ),
-                      duration: const Duration(
-                        milliseconds: 1000,
-                      ),
+                      tween: Tween<double>(begin: 0, end: barHeight),
+                      duration: const Duration(milliseconds: 1000),
                       curve: Curves.easeOutCubic,
                       builder: (context, height, child) {
                         return Container(
@@ -72,8 +60,7 @@ class WeeklyActivityChart extends StatelessWidget {
                             color: minutes == 0
                                 ? AppColors.textSecondary
                                 : AppColors.primary,
-                            borderRadius:
-                                BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(6),
                           ),
                         );
                       },
@@ -81,9 +68,7 @@ class WeeklyActivityChart extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       days[index],
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                      ),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
                 ),

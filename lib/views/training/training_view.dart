@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../viewmodels/training_viewmodel.dart';
 import '../../widgets/metric_card.dart';
 import '../../widgets/workout_card.dart';
@@ -26,17 +27,11 @@ class TrainingView extends StatelessWidget {
             // Header
             const Text(
               'Training',
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
             ),
             const Text(
               'Your activity and workout overview',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 16,
-              ),
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
             ),
             const SizedBox(height: 24),
 
@@ -50,17 +45,12 @@ class TrainingView extends StatelessWidget {
                 ),
                 child: const Row(
                   children: [
-                    Icon(
-                      Icons.watch_outlined,
-                      color: AppColors.textSecondary,
-                    ),
+                    Icon(Icons.watch_outlined, color: AppColors.textSecondary),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Connect Garmin in Profile to import your activities.',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
                   ],
@@ -71,9 +61,7 @@ class TrainingView extends StatelessWidget {
 
             // Loading indicator
             if (viewModel.isLoading) ...[
-              const LinearProgressIndicator(
-                color: AppColors.primary,
-              ),
+              const LinearProgressIndicator(color: AppColors.primary),
               const SizedBox(height: 16),
             ],
 
@@ -90,17 +78,12 @@ class TrainingView extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: AppColors.error,
-                        ),
+                        const Icon(Icons.error_outline, color: AppColors.error),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             viewModel.errorMessage!,
-                            style: const TextStyle(
-                              color: AppColors.error,
-                            ),
+                            style: const TextStyle(color: AppColors.error),
                           ),
                         ),
                       ],
@@ -141,9 +124,7 @@ class TrainingView extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Weekly activity chart
-            WeeklyActivityChart(
-              dailyMinutes: viewModel.dailyTrainingMinutes,
-            ),
+            WeeklyActivityChart(dailyMinutes: viewModel.dailyTrainingMinutes),
             const SizedBox(height: 24),
 
             // Recent workouts heading
@@ -152,17 +133,13 @@ class TrainingView extends StatelessWidget {
               children: [
                 const Expanded(
                   child: Text(
-                    'Recent Workouts',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    'This Weeks Workouts',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                 ),
                 IconButton(
                   onPressed: () async {
-                    final newWorkout =
-                        await showModalBottomSheet<Workout>(
+                    final newWorkout = await showModalBottomSheet<Workout>(
                       context: context,
                       isScrollControlled: true,
                       builder: (context) => const WorkoutForm(),
@@ -186,7 +163,7 @@ class TrainingView extends StatelessWidget {
             const SizedBox(height: 12),
 
             // Workout history
-            if (viewModel.workouts.isEmpty)
+            if (viewModel.weeklyWorkouts.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Column(
@@ -201,8 +178,8 @@ class TrainingView extends StatelessWidget {
                       viewModel.isLoading
                           ? 'Loading workouts...'
                           : viewModel.errorMessage != null
-                              ? 'Workout history unavailable'
-                              : 'No workouts logged yet',
+                          ? 'Workout history unavailable'
+                          : 'No workouts logged yet',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 18,
@@ -214,20 +191,18 @@ class TrainingView extends StatelessWidget {
                       viewModel.isLoading
                           ? 'Retrieving your Garmin activities.'
                           : viewModel.errorMessage != null
-                              ? 'Retry the Garmin request or log a workout manually.'
-                              : viewModel.isConnected
-                                  ? 'Log a workout or sync an activity from Garmin.'
-                                  : 'Tap the + button to log your first workout.',
+                          ? 'Retry the Garmin request or log a workout manually.'
+                          : viewModel.isConnected
+                          ? 'Log a workout or sync an activity from Garmin.'
+                          : 'Tap the + button to log your first workout.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                      ),
+                      style: const TextStyle(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
               )
             else
-              ...viewModel.workouts.map((workout) {
+              ...viewModel.weeklyWorkouts.map((workout) {
                 if (workout.isFromGarmin) {
                   return WorkoutCard(
                     key: ValueKey(workout.id),

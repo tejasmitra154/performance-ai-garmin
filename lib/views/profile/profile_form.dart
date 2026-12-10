@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../../models/user_profile.dart';
 
 class ProfileForm extends StatefulWidget {
   final UserProfile profile;
 
-  const ProfileForm({
-    super.key,
-    required this.profile,
-  });
+  const ProfileForm({super.key, required this.profile});
 
   @override
   State<ProfileForm> createState() => _ProfileFormState();
@@ -27,14 +25,10 @@ class _ProfileFormState extends State<ProfileForm> {
     super.initState();
 
     _nameController.text = widget.profile.name;
-    _caloriesController.text =
-        widget.profile.calorieTarget.toString();
-    _proteinController.text =
-        widget.profile.proteinTarget.toString();
-    _carbsController.text =
-        widget.profile.carbTarget.toString();
-    _fatController.text =
-        widget.profile.fatTarget.toString();
+    _caloriesController.text = widget.profile.calorieTarget.toString();
+    _proteinController.text = widget.profile.proteinTarget.toString();
+    _carbsController.text = widget.profile.carbTarget.toString();
+    _fatController.text = widget.profile.fatTarget.toString();
   }
 
   @override
@@ -80,10 +74,7 @@ class _ProfileFormState extends State<ProfileForm> {
           children: [
             const Text(
               'Edit Profile',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 24),
@@ -106,10 +97,7 @@ class _ProfileFormState extends State<ProfileForm> {
 
             const Text(
               'Nutrition Targets',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 16),
@@ -122,10 +110,7 @@ class _ProfileFormState extends State<ProfileForm> {
 
             const SizedBox(height: 16),
 
-            _numberField(
-              controller: _proteinController,
-              label: 'Protein (g)',
-            ),
+            _numberField(controller: _proteinController, label: 'Protein (g)'),
 
             const SizedBox(height: 16),
 
@@ -136,10 +121,7 @@ class _ProfileFormState extends State<ProfileForm> {
 
             const SizedBox(height: 16),
 
-            _numberField(
-              controller: _fatController,
-              label: 'Fat (g)',
-            ),
+            _numberField(controller: _fatController, label: 'Fat (g)'),
 
             const SizedBox(height: 24),
 
@@ -163,9 +145,7 @@ class _ProfileFormState extends State<ProfileForm> {
   }) {
     return TextFormField(
       controller: controller,
-      keyboardType: TextInputType.numberWithOptions(
-        decimal: !wholeNumber,
-      ),
+      keyboardType: TextInputType.numberWithOptions(decimal: !wholeNumber),
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),

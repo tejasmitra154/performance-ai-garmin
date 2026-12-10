@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class MacroProgressBar extends StatelessWidget {
@@ -27,28 +28,18 @@ class MacroProgressBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
             Text(
               '${current.toStringAsFixed(1)} / '
               '${target.toStringAsFixed(0)} g',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-              ),
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
           ],
         ),
         const SizedBox(height: 8),
 
         TweenAnimationBuilder<double>(
-          tween: Tween<double>(
-            begin: 0,
-            end: progress,
-          ),
+          tween: Tween<double>(begin: 0, end: progress),
           duration: const Duration(milliseconds: 1000),
           curve: Curves.easeOutCubic,
           builder: (context, animatedProgress, child) {

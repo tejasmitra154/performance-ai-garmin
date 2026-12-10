@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class CalorieRing extends StatelessWidget {
   final int calories;
   final int target;
 
-  const CalorieRing({
-    super.key,
-    required this.calories,
-    required this.target,
-  });
+  const CalorieRing({super.key, required this.calories, required this.target});
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +17,7 @@ class CalorieRing extends StatelessWidget {
     final remaining = target - calories;
 
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(
-        begin: 0,
-        end: progress,
-      ),
+      tween: Tween<double>(begin: 0, end: progress),
       duration: const Duration(milliseconds: 1000),
       curve: Curves.easeOutCubic,
       builder: (context, animatedProgress, child) {
@@ -54,9 +48,7 @@ class CalorieRing extends StatelessWidget {
                   ),
                   Text(
                     '/ $target kcal',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                    ),
+                    style: const TextStyle(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 8),
                   Text(

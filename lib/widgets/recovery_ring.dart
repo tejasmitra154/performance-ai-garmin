@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class RecoveryRing extends StatelessWidget {
   final int score;
 
-  const RecoveryRing({
-    super.key,
-    required this.score,
-  });
+  const RecoveryRing({super.key, required this.score});
 
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(
-        begin: 0,
-        end: score.clamp(0, 100).toDouble(),
-      ),
+      tween: Tween<double>(begin: 0, end: score.clamp(0, 100).toDouble()),
       duration: const Duration(milliseconds: 1500),
       curve: Curves.easeOutCubic,
       builder: (context, animatedScore, child) {
@@ -46,9 +41,7 @@ class RecoveryRing extends StatelessWidget {
                   ),
                   const Text(
                     '/ 100',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                    ),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ],
               ),

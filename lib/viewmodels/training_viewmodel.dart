@@ -1,10 +1,24 @@
+import '../services/storage_service.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/workout.dart';
 import '../repositories/garmin_repository.dart';
 import '../services/refresh_service.dart';
 
 class TrainingViewModel extends ChangeNotifier {
+  TrainingViewModel({StorageService? storage}) : _storage = storage {
+    _manualWorkouts.addAll(
+      storage?.readList('workouts').map(Workout.fromJson) ?? [],
+    );
+  }
+  final StorageService? _storage;
+  void _save() => _storage?.write(
+    'workouts',
+    _manualWorkouts.map((w) => w.toJson()).toList(),
+  );
   // Workout data
   List<Workout> _garminWorkouts = [];
   final List<Workout> _manualWorkouts = [];
@@ -30,10 +44,7 @@ class TrainingViewModel extends ChangeNotifier {
 
   // Combine Garmin and manual workouts
   List<Workout> get workouts {
-    final combined = [
-      ..._garminWorkouts,
-      ..._manualWorkouts,
-    ];
+    final combined = [..._garminWorkouts, ..._manualWorkouts];
 
     combined.sort((a, b) => b.date.compareTo(a.date));
 
@@ -67,12 +78,8 @@ class TrainingViewModel extends ChangeNotifier {
   void _startAutoRefresh() {
     _stopAutoRefresh();
 
-    _refreshSubscription = _refreshService
-        .refreshStream()
-        .listen((_) {
-      if (WidgetsBinding.instance.lifecycleState ==
-          AppLifecycleState.resumed) {
-
+    _refreshSubscription = _refreshService.refreshStream().listen((_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         loadWorkouts();
       }
     });
@@ -107,8 +114,7 @@ class TrainingViewModel extends ChangeNotifier {
 
       // Remove duplicate Garmin workouts
       final uniqueWorkouts = <String, Workout>{
-        for (final workout in importedWorkouts)
-          workout.id: workout,
+        for (final workout in importedWorkouts) workout.id: workout,
       };
 
       _garminWorkouts = uniqueWorkouts.values.toList();
@@ -175,14 +181,14 @@ class TrainingViewModel extends ChangeNotifier {
     if (workout.isFromGarmin) return;
 
     _manualWorkouts.insert(0, workout);
+    _save();
     notifyListeners();
   }
 
   // Delete a manually logged workout
   void deleteWorkout(String id) {
-    _manualWorkouts.removeWhere(
-      (workout) => workout.id == id,
-    );
+    _manualWorkouts.removeWhere((workout) => workout.id == id);
+    _save();
 
     notifyListeners();
   }

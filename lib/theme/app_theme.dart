@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
 class AppTheme {
@@ -21,8 +21,7 @@ class AppTheme {
         centerTitle: false,
       ),
 
-      bottomNavigationBarTheme:
-          const BottomNavigationBarThemeData(
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
         selectedItemColor: AppColors.primary,
         unselectedItemColor: AppColors.textSecondary,

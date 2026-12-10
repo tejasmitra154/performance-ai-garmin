@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../models/fitness_metrics.dart';
 import '../repositories/garmin_repository.dart';
 import '../services/refresh_service.dart';
@@ -55,12 +57,8 @@ class HomeViewModel extends ChangeNotifier {
   void _startAutoRefresh() {
     _stopAutoRefresh();
 
-    _refreshSubscription = _refreshService
-        .refreshStream()
-        .listen((_) {
-      if (WidgetsBinding.instance.lifecycleState ==
-          AppLifecycleState.resumed) {
-
+    _refreshSubscription = _refreshService.refreshStream().listen((_) {
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
         loadFitnessMetrics();
       }
     });
@@ -87,9 +85,7 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final metrics = await repository.getDailyMetrics(
-        DateTime.now(),
-      );
+      final metrics = await repository.getDailyMetrics(DateTime.now());
 
       if (requestId == _requestId) {
         _metrics = metrics;

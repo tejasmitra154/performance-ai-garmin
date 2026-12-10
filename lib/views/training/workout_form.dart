@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/workout.dart';
 
 class WorkoutForm extends StatefulWidget {
@@ -61,10 +62,7 @@ class _WorkoutFormState extends State<WorkoutForm> {
           children: [
             const Text(
               'Log Workout',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
 
@@ -91,10 +89,7 @@ class _WorkoutFormState extends State<WorkoutForm> {
                 border: OutlineInputBorder(),
               ),
               items: WorkoutType.values.map((type) {
-                return DropdownMenuItem(
-                  value: type,
-                  child: Text(type.name),
-                );
+                return DropdownMenuItem(value: type, child: Text(type.name));
               }).toList(),
               onChanged: (value) {
                 if (value != null) {

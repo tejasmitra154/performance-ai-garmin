@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../models/meal.dart';
 import '../theme/app_colors.dart';
 
 class MealCard extends StatelessWidget {
   final Meal meal;
 
-  const MealCard({
-    super.key,
-    required this.meal,
-  });
+  const MealCard({super.key, required this.meal});
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +51,7 @@ class MealCard extends StatelessWidget {
                         meal.notes!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: const TextStyle(color: AppColors.textSecondary),
                       ),
                   ],
                 ),
@@ -63,9 +59,7 @@ class MealCard extends StatelessWidget {
 
               Text(
                 '${meal.calories} kcal',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -80,21 +74,15 @@ class MealCard extends StatelessWidget {
             children: [
               Text(
                 'P: ${meal.protein.toStringAsFixed(1)} g',
-                style: const TextStyle(
-                  color: AppColors.protein,
-                ),
+                style: const TextStyle(color: AppColors.protein),
               ),
               Text(
                 'C: ${meal.carbs.toStringAsFixed(1)} g',
-                style: const TextStyle(
-                  color: AppColors.carbs,
-                ),
+                style: const TextStyle(color: AppColors.carbs),
               ),
               Text(
                 'F: ${meal.fat.toStringAsFixed(1)} g',
-                style: const TextStyle(
-                  color: AppColors.fat,
-                ),
+                style: const TextStyle(color: AppColors.fat),
               ),
             ],
           ),
